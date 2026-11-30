@@ -239,7 +239,7 @@
     document.querySelectorAll('.special-item').forEach(item => {
       item.onclick = function() {
         const name = this.querySelector('h3').textContent;
-        alert(`Iniciando treino: ${name}`);
+        window.location.href = `Treino2.html?treino=${encodeURIComponent(name)}`;
       }
     });
 
