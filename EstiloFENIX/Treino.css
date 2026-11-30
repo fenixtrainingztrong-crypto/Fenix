@@ -632,3 +632,126 @@ body {
     text-align: left;
   }
 }
+
+/* TELA 3 - EXECUCAO DO TREINO */
+.treino3-layout {
+  max-width: 860px;
+  margin: 38px auto 0;
+}
+
+.treino3-layout .page-header {
+  max-width: 780px;
+  margin: 0 auto 32px;
+}
+
+.stage-card {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 0 auto;
+  max-width: 780px;
+}
+
+.stage-title {
+  color: #CD7F32;
+  margin-bottom: 6px;
+}
+
+.stage-subtitle {
+  color: #d7d7d7;
+  margin-bottom: 18px;
+}
+
+.exercise-stage-image {
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 16px;
+}
+
+.exercise-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.stage-info-box {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.stage-info-box strong {
+  display: block;
+  color: #CD7F32;
+  font-size: 0.9em;
+  margin-bottom: 6px;
+}
+
+.stage-actions {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-ghost,
+.btn-primary,
+.btn-warning {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-ghost {
+  background: #2f2f2f;
+  color: #fff;
+}
+
+.btn-primary {
+  background: #CD7F32;
+  color: #fff;
+}
+
+.btn-warning {
+  background: #b94a48;
+  color: #fff;
+}
+
+.btn-ghost:hover,
+.btn-primary:hover,
+.btn-warning:hover {
+  filter: brightness(1.05);
+}
+
+.rest-timer {
+  font-size: 3em;
+  font-weight: 800;
+  color: #fff;
+  margin: 8px 0 16px;
+  letter-spacing: 1px;
+}
+
+.hidden-stage {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .treino3-layout {
+    margin-top: 24px;
+  }
+
+  .treino3-layout .page-header {
+    margin-bottom: 20px;
+  }
+
+  .rest-timer {
+    font-size: 2.2em;
+  }
+}

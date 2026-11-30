@@ -12,6 +12,25 @@
       line-height: 1.6;
       min-height: 100vh;
       overflow-x: hidden;
+      animation: planosFadeIn 0.24s ease;
+    }
+
+    body.page-leaving {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      pointer-events: none;
+    }
+
+    @keyframes planosFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .container {

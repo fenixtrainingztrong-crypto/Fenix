@@ -27,6 +27,16 @@ function definirCarregamento(botao, carregando, textoOriginal) {
     botao.innerHTML = carregando ? "<span>Processando...</span>" : textoOriginal;
 }
 
+function redirecionarComTransicao(destino, tempo = 220) {
+    document.body.style.transition = "opacity 0.22s ease, transform 0.22s ease";
+    document.body.style.opacity = "0";
+    document.body.style.transform = "translateY(4px)";
+
+    setTimeout(() => {
+        window.location.href = destino;
+    }, tempo);
+}
+
 // CADASTRO
 const registerForm = document.getElementById("registerForm");
 
@@ -84,11 +94,16 @@ if (registerForm) {
 
             if (error) throw error;
 
+            // Reinicia o estado do fluxo para novo onboarding.
+            sessionStorage.removeItem("fenixTreinoAtivo");
+            sessionStorage.removeItem("fenixPlanoSelecionado");
+
             if (data.session) {
-                mostrarMensagem(registerForm, "Conta criada! Redirecionando...");
-                window.location.href = "Planos.html";
+                mostrarMensagem(registerForm, "Conta criada! Redirecionando para o questionário...");
+                redirecionarComTransicao("Quest.html");
             } else {
-                mostrarMensagem(registerForm, "Cadastro iniciado! Confira seu e-mail para confirmar a conta antes de entrar.");
+                mostrarMensagem(registerForm, "Cadastro iniciado! Confira seu e-mail para confirmar a conta. Vamos continuar para o questionário.");
+                redirecionarComTransicao("Quest.html", 260);
             }
         } catch (error) {
             mostrarMensagem(registerForm, "Não foi possível cadastrar: " + error.message, true);
