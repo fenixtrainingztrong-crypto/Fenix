@@ -10,11 +10,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    if (sessionStorage.getItem('fenixTreinoAtivo') === 'true') {
-        window.location.replace("./Treino.html");
-        return;
-    }
-
     let valor = 0;
 
     const carregamento = setInterval(() => {
@@ -31,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             setTimeout(() => {
                 document.body.classList.add("page-leaving");
+                sessionStorage.setItem('fenixFlowLoadingFinalizado', 'ok');
 
                 setTimeout(() => {
                     window.location.replace("./Planos.html");

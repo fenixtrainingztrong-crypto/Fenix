@@ -192,7 +192,7 @@
 					alert('Escolha um treino na tela anterior para iniciar.');
 					return;
 				}
-				alert(`Treino ${treinoSelecionado} iniciado. Bom treino!`);
+				window.location.href = `Treino3.html?treino=${encodeURIComponent(treinoSelecionado)}&ex=0`;
 			};
 		}
 

@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (currentPage.includes('quest.html') && !currentPage.includes('quest2.html')) {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      sessionStorage.setItem('fenixFlowQuest1', 'ok');
       navigateWithTransition('Quest2.html', true);
     });
     return;
@@ -50,12 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (currentPage.includes('quest2.html')) {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      window.location.href = 'Loading.html';
+      sessionStorage.setItem('fenixFlowQuest2', 'ok');
+      navigateWithTransition('Loading.html', true);
     });
-  }
-
-  if (sessionStorage.getItem('fenixTreinoAtivo') === 'true') {
-    window.location.replace('Treino.html');
-    return;
   }
 });
