@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <style>html.auth-checking body { visibility: hidden; }</style>
+  <script>document.documentElement.classList.add('auth-checking');</script>
+  <script type="module" src="./Scripts/all.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Treino 3 - Execução</title>
+  <link rel="icon" type="image" href="./FIREImgs/Fenixic.png">
+  <link rel="stylesheet" href="./EstiloFENIX/Treino.css">
+  <link rel="stylesheet" href="./EstiloFENIX/Essencial.css">
+  <script src="https://kit.fontawesome.com/751e327304.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <header>
+    <a href="index.html">
+      <img src="./FIREImgs/Fenix.png" alt="Fenix Logo" width="100">
+    </a>
+    <nav>
+      <a class="Contact" href="Contact.html">Fale Conosco</a>
+      <a class="Userr" href="Perfil.html"><i class="fas fa-user"></i></a>
+    </nav>
+  </header>
+
+  <main class="treinos-container treino3-layout">
+    <div class="page-header">
+      <h1>Execução do Treino</h1>
+      <p>Execute o treino cadastrado e acompanhe as repetições.</p>
+    </div>
+
+    <section id="exercise-stage" class="stage-card">
+      <h2 class="stage-title" id="stage-training-title">Treino</h2>
+      <p class="stage-subtitle" id="stage-position">Carregando dados do treino...</p>
+
+      <h2 class="exercise-stage-name" id="stage-exercise-name">Carregando...</h2>
+
+      <img id="stage-image" class="exercise-stage-image" src="./FIREImgs/Treino grande.png" alt="Imagem do treino">
+
+      <div class="exercise-stage-grid">
+        <div class="stage-info-box reps-box">
+          <strong>Repetições</strong>
+          <span id="stage-reps">---</span>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <a id="btn-back-details" href="Treino2.html" class="btn-ghost"><i class="fas fa-arrow-left"></i> Voltar</a>
+        <button id="btn-finish-set" type="button" class="btn-primary" disabled><i class="fas fa-hourglass-half"></i> Ir para Descanso</button>
+      </div>
+    </section>
+
+    <section id="rest-stage" class="stage-card rest-stage hidden-stage">
+      <h2 class="stage-title"><i class="fas fa-clock"></i> Tempo de Descanso</h2>
+      <p class="stage-subtitle">Recupere o fôlego e depois siga para o próximo exercício.</p>
+
+      <div class="rest-timer" id="rest-timer">01:00</div>
+
+      <div class="stage-actions">
+        <button id="btn-toggle-pause" type="button" class="btn-warning">Parar</button>
+        <button id="btn-next-exercise" type="button" class="btn-primary">Seguir</button>
+        <button id="btn-add-30" type="button" class="btn-ghost">+30 seg</button>
+      </div>
+    </section>
+  </main>
+  <br>
+  <br>
+  <br>
+  <br>
+  <br>
+  <br>
+
+
+
+
+  <footer class="fenix-footer compact-footer">
+    <div class="footer-container">
+      <div class="compact-footer-content">
+        <img src="./FIREImgs/Fenix.png" alt="Fenix Logo" class="compact-footer-logo">
+        <p class="copyright">© 2025 FENIX. Todos os direitos reservados.</p>
+        <a href="https://www.instagram.com/feni.xtraining/" class="social-icon" aria-label="Instagram">
+          <i class="fa-brands fa-instagram"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { supabase } from './Scripts/supabase-auth.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const treinoId = Number(params.get('id'));
+    let treino = null;
+    let indiceExercicio = 0;
+    let indiceSerie = 1;
+    let restSecondsRemaining = 60;
+    let timerId = null;
+    let restPaused = false;
+    let treinoConcluido = false;
+
+    const exerciseStage = document.getElementById('exercise-stage');
+    const restStage = document.getElementById('rest-stage');
+    const stageTrainingTitle = document.getElementById('stage-training-title');
+    const stagePosition = document.getElementById('stage-position');
+    const stageImage = document.getElementById('stage-image');
+    const stageExerciseName = document.getElementById('stage-exercise-name');
+    const stageReps = document.getElementById('stage-reps');
+    const restTimer = document.getElementById('rest-timer');
+    const btnBackDetails = document.getElementById('btn-back-details');
+    const btnTogglePause = document.getElementById('btn-toggle-pause');
+
+    function formatSeconds(totalSeconds) {
+      const safe = Math.max(0, totalSeconds);
+      const minutes = Math.floor(safe / 60);
+      const seconds = safe % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function renderExercise() {
+      if (!treino) return;
+
+      if (treinoConcluido) {
+        stageTrainingTitle.textContent = treino.nome;
+        stagePosition.textContent = 'Treino finalizado';
+        stageExerciseName.textContent = 'Parabéns! Você concluiu o treino de hoje.';
+        stageReps.textContent = 'Missão concluída';
+        stageImage.src = './FIREImgs/Fenix.png';
+        return;
+      }
+
+      const exercicio = treino.exercicios[indiceExercicio];
+      stageTrainingTitle.textContent = treino.nome;
+      stagePosition.textContent = `Exercício ${indiceExercicio + 1} de ${treino.exercicios.length} · Série ${indiceSerie} de ${exercicio.series}`;
+      stageImage.src = exercicio.exercicioimg || './FIREImgs/Treino grande.png';
+      stageExerciseName.textContent = exercicio.nome;
+      stageReps.textContent = `${exercicio.series} séries × ${exercicio.repeticoes} repetições`;
+      btnBackDetails.href = `Treino2.html?id=${encodeURIComponent(treino.id)}`;
+    }
+
+    function clearRestTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateRestTimerDisplay() {
+      restTimer.textContent = formatSeconds(restSecondsRemaining);
+    }
+
+    function startRestTimer() {
+      clearRestTimer();
+      timerId = setInterval(() => {
+        if (restPaused) {
+          return;
+        }
+        restSecondsRemaining -= 1;
+        updateRestTimerDisplay();
+
+        if (restSecondsRemaining <= 0) {
+          clearRestTimer();
+        }
+      }, 1000);
+    }
+
+    function showExerciseStage() {
+      clearRestTimer();
+      exerciseStage.classList.remove('hidden-stage');
+      restStage.classList.add('hidden-stage');
+      btnTogglePause.textContent = 'Parar';
+      restPaused = false;
+      renderExercise();
+    }
+
+    function showRestStage() {
+      exerciseStage.classList.add('hidden-stage');
+      restStage.classList.remove('hidden-stage');
+      restSecondsRemaining = treino.exercicios[indiceExercicio].descanso_segundos;
+      restPaused = false;
+      btnTogglePause.textContent = 'Parar';
+      updateRestTimerDisplay();
+      startRestTimer();
+    }
+
+    function goToNextExercise() {
+      const exercicioAtual = treino.exercicios[indiceExercicio];
+      if (indiceSerie < Number(exercicioAtual.series)) {
+        indiceSerie += 1;
+      } else {
+        indiceExercicio += 1;
+        indiceSerie = 1;
+      }
+
+      if (indiceExercicio >= treino.exercicios.length) {
+        treinoConcluido = true;
+        showExerciseStage();
+        const btnFinishSet = document.getElementById('btn-finish-set');
+        btnFinishSet.disabled = false;
+        btnFinishSet.innerHTML = '<i class="fas fa-check"></i> Treino concluído';
+        btnFinishSet.onclick = () => {
+          window.location.href = 'Treino.html';
+        };
+        return;
+      }
+      showExerciseStage();
+    }
+
+    document.getElementById('btn-finish-set').addEventListener('click', () => {
+      if (!treinoConcluido) {
+        showRestStage();
+      }
+    });
+
+    btnTogglePause.addEventListener('click', () => {
+      restPaused = !restPaused;
+      btnTogglePause.textContent = restPaused ? 'Continuar' : 'Parar';
+    });
+
+    document.getElementById('btn-add-30').addEventListener('click', () => {
+      restSecondsRemaining += 30;
+      updateRestTimerDisplay();
+    });
+
+    document.getElementById('btn-next-exercise').addEventListener('click', goToNextExercise);
+
+    async function carregarTreino() {
+      if (!Number.isInteger(treinoId) || treinoId < 1) {
+        stagePosition.textContent = 'Treino não identificado';
+        stageExerciseName.textContent = 'Volte à lista e selecione um treino montado.';
+        return;
+      }
+
+      const [treinoResult, itensResult] = await Promise.all([
+        supabase.from('treinos').select('id, nome').eq('id', treinoId).maybeSingle(),
+        supabase
+          .from('treino_exercicios')
+          .select('exercicio_id, ordem, series, repeticoes, descanso_segundos')
+          .eq('treino_id', treinoId)
+          .order('ordem', { ascending: true })
+      ]);
+
+      if (treinoResult.error || itensResult.error || !treinoResult.data) {
+        console.error('Erro ao carregar treino para execução:', treinoResult.error || itensResult.error);
+        stagePosition.textContent = 'Treino indisponível';
+        stageExerciseName.textContent = treinoResult.error || itensResult.error
+          ? 'Não foi possível carregar os dados deste treino.'
+          : 'Este treino não foi encontrado no catálogo.';
+        return;
+      }
+
+      const itens = itensResult.data || [];
+      const exercicioIds = itens.map((item) => item.exercicio_id);
+      if (!exercicioIds.length) {
+        stagePosition.textContent = 'Treino sem exercícios';
+        stageExerciseName.textContent = 'Adicione exercícios a este treino pelo painel administrativo.';
+        return;
+      }
+
+      const { data: exercicios, error: exerciciosError } = await supabase
+        .from('exercicios')
+        .select('id, nomeexercicio, exercicioimg')
+        .in('id', exercicioIds);
+      if (exerciciosError) throw exerciciosError;
+
+      const exerciciosPorId = new Map((exercicios || []).map((item) => [Number(item.id), item]));
+      const exerciciosDoTreino = itens
+        .map((item) => {
+          const exercicio = exerciciosPorId.get(Number(item.exercicio_id));
+          if (!exercicio) return null;
+          return {
+            nome: exercicio.nomeexercicio,
+            exercicioimg: exercicio.exercicioimg,
+            series: item.series,
+            repeticoes: item.repeticoes,
+            descanso_segundos: item.descanso_segundos
+          };
+        })
+        .filter(Boolean);
+
+      if (!exerciciosDoTreino.length) {
+        stagePosition.textContent = 'Treino sem exercícios disponíveis';
+        stageExerciseName.textContent = 'Revise os exercícios associados no painel administrativo.';
+        return;
+      }
+
+      treino = {
+        id: treinoResult.data.id,
+        nome: treinoResult.data.nome,
+        exercicios: exerciciosDoTreino
+      };
+      stageImage.onerror = () => {
+        stageImage.src = './FIREImgs/Treino grande.png';
+      };
+      document.getElementById('btn-finish-set').disabled = false;
+      renderExercise();
+    }
+
+    carregarTreino().catch((error) => {
+      console.error('Erro ao carregar treino para execução:', error);
+      stagePosition.textContent = 'Erro ao carregar treino';
+      stageExerciseName.textContent = 'Não foi possível carregar os dados deste treino.';
+    });
+  </script>
+</body>
+</html>

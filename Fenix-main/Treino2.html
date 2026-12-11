@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+	<style>html.auth-checking body { visibility: hidden; }</style>
+	<script>document.documentElement.classList.add('auth-checking');</script>
+	<script type="module" src="./Scripts/all.js"></script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Detalhes do Treino</title>
+	<link rel="icon" type="image" href="./FIREImgs/Fenixic.png">
+	<link rel="stylesheet" href="./EstiloFENIX/Treino.css">
+	<link rel="stylesheet" href="./EstiloFENIX/Essencial.css">
+	<script src="https://kit.fontawesome.com/751e327304.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+	<header>
+		<a href="index.html">
+			<img src="./FIREImgs/Fenix.png" alt="Fenix Logo" width="100">
+		</a>
+		<nav>
+			<a class="Contact" href="Contact.html">Fale Conosco</a>
+			<a class="Userr" href="Perfil.html"><i class="fas fa-user"></i></a>
+		</nav>
+	</header>
+
+	<main class="treinos-container">
+		<div class="page-header">
+			<h1>Detalhes do Treino</h1>
+			<p>Confira a lista de exercícios e a configuração de cada um.</p>
+		</div>
+
+		<section class="training-detail">
+			<h2 id="training-title">Treino</h2>
+			<p id="training-description">Descrição do treino selecionado.</p>
+
+			<div class="training-metrics">
+				<div class="metric">
+					<strong>Exercícios</strong>
+					<span id="training-exercise-count">--</span>
+				</div>
+				<div class="metric">
+					<strong>Séries totais</strong>
+					<span id="training-total-sets">--</span>
+				</div>
+			</div>
+
+			<div id="exercise-list" class="exercise-list">
+				<p>Carregando dados do treino...</p>
+			</div>
+
+			<div class="detail-actions">
+				<a href="Treino.html" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar para Treinos</a>
+				<button type="button" class="btn-start" id="btn-start-training" disabled><i class="fas fa-play"></i> Iniciar Agora</button>
+			</div>
+		</section>
+	</main>
+
+	<footer class="fenix-footer compact-footer">
+		<div class="footer-container">
+			<div class="compact-footer-content">
+				<img src="./FIREImgs/Fenix.png" alt="Fenix Logo" class="compact-footer-logo">
+				<p class="copyright">© 2025 FENIX. Todos os direitos reservados.</p>
+				<a href="https://www.instagram.com/feni.xtraining/" class="social-icon" aria-label="Instagram">
+					<i class="fa-brands fa-instagram"></i>
+				</a>
+			</div>
+		</div>
+	</footer>
+
+	<script type="module">
+		import { supabase } from './Scripts/supabase-auth.js';
+
+		const params = new URLSearchParams(window.location.search);
+		const treinoId = Number(params.get('id'));
+		const titulo = document.getElementById('training-title');
+		const descricao = document.getElementById('training-description');
+		const quantidadeExercicios = document.getElementById('training-exercise-count');
+		const seriesTotais = document.getElementById('training-total-sets');
+		const detalhes = document.getElementById('exercise-list');
+		const botaoIniciar = document.getElementById('btn-start-training');
+
+		async function carregarDetalhesTreino() {
+			if (!Number.isInteger(treinoId) || treinoId < 1) {
+				titulo.textContent = 'Treino não identificado';
+				descricao.textContent = 'Volte à lista e selecione um treino cadastrado.';
+				detalhes.replaceChildren();
+				return;
+			}
+
+			const { data: treino, error: treinoError } = await supabase
+				.from('treinos')
+				.select('id, nome, descricao')
+				.eq('id', treinoId)
+				.maybeSingle();
+
+			if (treinoError || !treino) {
+				console.error('Erro ao carregar detalhes do treino:', treinoError);
+				titulo.textContent = 'Treino indisponível';
+				descricao.textContent = treinoError
+					? 'Não foi possível carregar os dados deste treino.'
+					: 'Este treino não foi encontrado no catálogo.';
+				detalhes.replaceChildren();
+				return;
+			}
+
+			const { data: itens, error: itensError } = await supabase
+				.from('treino_exercicios')
+				.select('id, exercicio_id, ordem, series, repeticoes, descanso_segundos')
+				.eq('treino_id', treino.id)
+				.order('ordem', { ascending: true });
+
+			if (itensError) throw itensError;
+
+			const idsExercicios = (itens || []).map((item) => item.exercicio_id);
+			let exercicios = [];
+			if (idsExercicios.length) {
+				const { data, error: exerciciosError } = await supabase
+					.from('exercicios')
+					.select('id, nomeexercicio, exercicioimg')
+					.in('id', idsExercicios);
+				if (exerciciosError) throw exerciciosError;
+				exercicios = data || [];
+			}
+
+			const itensComExercicio = (itens || []).map((item) => ({
+				...item,
+				exercicio: exercicios.find((exercicio) => Number(exercicio.id) === Number(item.exercicio_id))
+			}));
+			const itensValidos = itensComExercicio.filter((item) => item.exercicio);
+
+			titulo.textContent = treino.nome;
+			descricao.textContent = treino.descricao || 'Treino montado com os exercícios abaixo.';
+			quantidadeExercicios.textContent = String(itensValidos.length);
+			seriesTotais.textContent = String(itensValidos.reduce((total, item) => total + Number(item.series), 0));
+			detalhes.replaceChildren();
+
+			if (!itensValidos.length) {
+				detalhes.innerHTML = '<p>Este treino ainda não possui exercícios.</p>';
+				return;
+			}
+
+			itensValidos.forEach((item) => {
+				const card = document.createElement('article');
+				card.className = 'exercise-card';
+
+				const imagem = document.createElement('img');
+				imagem.className = 'training-record-image';
+				imagem.src = item.exercicio.exercicioimg || './FIREImgs/Treino grande.png';
+				imagem.alt = item.exercicio.nomeexercicio;
+				imagem.onerror = () => {
+					imagem.src = './FIREImgs/Treino grande.png';
+				};
+
+				const nome = document.createElement('h4');
+				nome.textContent = `${item.ordem}. ${item.exercicio.nomeexercicio}`;
+				const repeticoes = document.createElement('p');
+				repeticoes.className = 'reps';
+				repeticoes.textContent = `${item.series} séries × ${item.repeticoes} repetições`;
+				const descanso = document.createElement('p');
+				descanso.className = 'tempo';
+				descanso.textContent = `Descanso: ${item.descanso_segundos} segundos`;
+
+				card.append(imagem, nome, repeticoes, descanso);
+				detalhes.appendChild(card);
+			});
+
+			botaoIniciar.disabled = false;
+			botaoIniciar.onclick = () => {
+				window.location.href = `Treino3.html?id=${encodeURIComponent(treino.id)}`;
+			};
+		}
+
+		carregarDetalhesTreino().catch((error) => {
+			console.error('Erro ao carregar detalhes do treino:', error);
+			titulo.textContent = 'Erro ao carregar treino';
+			descricao.textContent = 'Não foi possível carregar os dados deste treino.';
+			detalhes.replaceChildren();
+		});
+	</script>
+</body>
+</html>

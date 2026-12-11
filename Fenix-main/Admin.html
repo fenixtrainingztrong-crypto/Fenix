@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FENIX | Admin</title>
+  <link rel="icon" type="image" href="./FIREImgs/Fenixic.png" />
+  <link rel="stylesheet" href="./EstiloFENIX/Essencial.css" />
+  <link rel="stylesheet" href="./EstiloFENIX/Admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/751e327304.js" crossorigin="anonymous"></script>
+  <style>body.admin-loading { visibility: hidden; }</style>
+</head>
+<body class="admin-loading">
+  <header>
+    <a href="index.html">
+      <img src="./FIREImgs/Fenix.png" alt="Fenix Logo" width="100" />
+    </a>
+    <nav>
+      <a class="Contact" href="Contact.html">Fale Conosco</a>
+      <a class="Register" href="Treino.html">Treinos</a>
+      <a class="Entrar" href="Login.html" id="adminLogout">Sair</a>
+    </nav>
+  </header>
+
+  <main class="admin-page">
+    <div class="page-header">
+      <div>
+        <span class="eyebrow">Painel administrativo</span>
+        <h1>Controle de usuários e treinos</h1>
+      </div>
+
+      <div class="session-switch">
+        <label for="roleFilter">Visualizar:</label>
+        <select id="roleFilter">
+          <option value="all">Todos</option>
+          <option value="adm">Administradores</option>
+          <option value="user">Usuários</option>
+        </select>
+      </div>
+    </div>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span class="label">Usuários</span>
+        <strong id="totalUsers">0</strong>
+        <small>todos os cadastros</small>
+      </article>
+      <article class="stat-card">
+        <span class="label">Admins</span>
+        <strong id="totalAdmins">0</strong>
+        <small>com acesso total</small>
+      </article>
+      <article class="stat-card">
+        <span class="label">Exercícios</span>
+        <strong id="totalExercises">0</strong>
+        <small>no catálogo</small>
+      </article>
+      <article class="stat-card">
+        <span class="label">Treinos montados</span>
+        <strong id="totalBuiltWorkouts">0</strong>
+        <small>pastas criadas</small>
+      </article>
+      <article class="stat-card">
+        <span class="label">Ativos</span>
+        <strong id="totalUsersActive">0</strong>
+        <small>contas confirmadas</small>
+      </article>
+    </section>
+
+    <section class="admin-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Gerenciar usuários</h2>
+          <span class="badge user" id="userCountBadge">0 usuários</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>Usuário</th>
+                <th>Função</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 id="creationPanelTitle">Adicionar exercício</h3>
+            <span class="badge adm">Admin</span>
+          </div>
+          <div class="creation-mode-toggle" role="group" aria-label="Tipo de cadastro">
+            <button type="button" class="mode-toggle-button active" id="toggleExerciseMode" aria-pressed="true">Exercício</button>
+            <button type="button" class="mode-toggle-button" id="toggleTrainingMode" aria-pressed="false">Treino</button>
+          </div>
+        </div>
+
+        <div class="creation-mode" id="exerciseCreationPanel">
+          <form class="admin-form" id="exerciseForm">
+            <div class="field">
+              <label for="exerciseName">Nome do exercício</label>
+              <input id="exerciseName" name="exerciseName" type="text" placeholder="Ex.: Agachamento livre" required />
+            </div>
+
+            <div class="field">
+              <label for="exerciseCategory">Categoria</label>
+              <select id="exerciseCategory" name="exerciseCategory">
+                <option value="Superior">Superior</option>
+                <option value="Inferior">Inferior</option>
+                <option value="Cardio">Cardio</option>
+                <option value="Funcional">Funcional</option>
+                <option value="Emagrecimento">Emagrecimento</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="exerciseLevel">Região</label>
+              <select id="exerciseLevel" name="exerciseLevel">
+                <option value="Braço">Braço</option>
+                <option value="Peito">Peito</option>
+                <option value="Costas">Costas</option>
+                <option value="Ombro">Ombro</option>
+                <option value="Perna">Perna</option>
+                <option value="Abdômen">Abdômen</option>
+                <option value="Glúteo">Glúteo</option>
+                <option value="Cardio">Cardio</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="exerciseImage">URL da imagem</label>
+              <input id="exerciseImage" name="exerciseImage" type="url" placeholder="https://..." required />
+            </div>
+
+            <div class="field">
+              <label for="exerciseCalories">Gasto calórico (kcal)</label>
+              <input id="exerciseCalories" name="exerciseCalories" type="number" min="0" step="1" placeholder="Ex.: 50" required />
+            </div>
+
+            <div class="field">
+              <label for="exerciseRepetitions">Repetições sugeridas</label>
+              <input id="exerciseRepetitions" name="exerciseRepetitions" type="number" min="1" step="1" value="12" required />
+            </div>
+
+            <div class="card-actions">
+              <button type="submit" class="btn btn-primary">Salvar exercício</button>
+            </div>
+            <div class="notice" id="formNotice"></div>
+          </form>
+        </div>
+
+        <div class="creation-mode" id="trainingCreationPanel" hidden>
+          <form class="admin-form" id="trainingForm">
+            <div class="field">
+              <label for="trainingName">Nome do treino</label>
+              <input id="trainingName" type="text" placeholder="Ex.: Treino A - Superior" required />
+            </div>
+            <div class="field">
+              <label for="trainingDescription">Descrição (opcional)</label>
+              <textarea id="trainingDescription" placeholder="Objetivo ou observações do treino"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Criar treino</button>
+            <div class="notice" id="trainingNotice" role="status"></div>
+          </form>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Treinos montados</h2>
+          <p>Adicione, remova e organize exercícios em cada treino.</p>
+        </div>
+        <span class="badge user" id="workoutCountBadge">0 treinos</span>
+      </div>
+      <div id="workoutList" class="workout-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Catálogo de exercícios</h2>
+        <span class="badge user" id="exerciseCountBadge">0 exercícios</span>
+      </div>
+
+      <div id="exerciseList" class="workout-list"></div>
+    </section>
+
+  </main>
+
+  <dialog class="workout-modal" id="exerciseEditModal" aria-labelledby="editExerciseTitle">
+    <div class="workout-modal-header">
+      <h2 id="editExerciseTitle">Editar exercício</h2>
+      <button type="button" class="btn btn-neutral" id="closeExerciseEdit" aria-label="Fechar edição">Fechar</button>
+    </div>
+    <form class="admin-form" id="editExerciseForm">
+      <div class="field">
+        <label for="editExerciseName">Nome do exercício</label>
+        <input id="editExerciseName" type="text" required />
+      </div>
+
+      <div class="field">
+        <label for="editExerciseCategory">Categoria</label>
+        <select id="editExerciseCategory">
+          <option value="Superior">Superior</option>
+          <option value="Inferior">Inferior</option>
+          <option value="Cardio">Cardio</option>
+          <option value="Funcional">Funcional</option>
+          <option value="Emagrecimento">Emagrecimento</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="editExerciseLevel">Região</label>
+        <select id="editExerciseLevel">
+          <option value="Braço">Braço</option>
+          <option value="Peito">Peito</option>
+          <option value="Costas">Costas</option>
+          <option value="Ombro">Ombro</option>
+          <option value="Perna">Perna</option>
+          <option value="Abdômen">Abdômen</option>
+          <option value="Glúteo">Glúteo</option>
+          <option value="Cardio">Cardio</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="editExerciseImage">URL da imagem</label>
+        <input id="editExerciseImage" type="url" required />
+      </div>
+
+      <div class="field">
+        <label for="editExerciseCalories">Gasto calórico (kcal)</label>
+        <input id="editExerciseCalories" type="number" min="0" step="1" required />
+      </div>
+
+      <div class="field">
+        <label for="editExerciseRepetitions">Repetições sugeridas</label>
+        <input id="editExerciseRepetitions" type="number" min="1" step="1" required />
+      </div>
+
+      <div class="card-actions">
+        <button type="submit" class="btn btn-primary">Salvar alterações</button>
+        <button type="button" class="btn btn-neutral" id="cancelExerciseEdit">Cancelar</button>
+      </div>
+      <div class="notice" id="editExerciseNotice" role="status"></div>
+    </form>
+  </dialog>
+
+  <footer class="fenix-footer">
+    <div class="footer-container">
+      <div class="footer-columns">
+        <div class="footer-column">
+          <img src="./FIREImgs/Fenix.png" alt="Fenix Logo" width="150" style="margin-bottom: 20px;" />
+        </div>
+        <div class="footer-column">
+          <h3>Use cases</h3>
+          <ul>
+            <li><a href="#">UI design</a></li>
+            <li><a href="#">UX design</a></li>
+            <li><a href="#">Wireframing</a></li>
+            <li><a href="#">Diagramming</a></li>
+            <li><a href="#">Brainstorming</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Explore</h3>
+          <ul>
+            <li><a href="#">Design</a></li>
+            <li><a href="#">Prototyping</a></li>
+            <li><a href="#">Development features</a></li>
+            <li><a href="#">Design systems</a></li>
+            <li><a href="#">Collaboration features</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Best practices</a></li>
+            <li><a href="#">Colors</a></li>
+            <li><a href="#">Color wheel</a></li>
+            <li><a href="#">Support</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          <div class="footer-logo">FENIX</div>
+          <p class="copyright">© 2025 FENIX. Todos os direitos reservados.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://www.instagram.com/feni.xtraining/" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./Scripts/supabase-auth.js" type="module"></script>
+  <script type="module" src="./Scripts/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <style>html.auth-checking body { visibility: hidden; }</style>
+  <script>document.documentElement.classList.add('auth-checking');</script>
+  <script type="module" src="./Scripts/all.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Perfil</title>
+  <link rel="icon" type="image" href="./FIREImgs/Fenixic.png">
+  <link rel="stylesheet" href="./EstiloFENIX/Treino.css">
+  <link rel="stylesheet" href="./EstiloFENIX/Essencial.css">
+  <script src="https://kit.fontawesome.com/751e327304.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    <a href="index.html">
+      <img src="./FIREImgs/Fenix.png" alt="Fenix Logo" width="100">
+    </a>
+    <nav>
+      <a class="Contact" href="Contact.html">Fale Conosco</a>
+      <a class="Userr" href="Perfil.html"><i class="fas fa-user"></i> <span id="header-user-name">usuário</span></a>
+    </nav>
+  </header>
+
+  <main class="treinos-container profile-page">
+    <section class="profile-dashboard">
+      <div class="profile-identity">
+        <img id="profile-photo" class="profile-photo" src="./FIREImgs/Fenixic.png" alt="Foto de perfil">
+        <div>
+          <p class="profile-label">Minha conta</p>
+          <h1 id="profile-name">Usuário</h1>
+          <p id="profile-plan" class="profile-plan">Treino Básico</p>
+          <a id="admin-dashboard-link" href="Admin.html" class="profile-routine-link profile-admin-link" hidden>
+            <i class="fas fa-user-shield"></i> Painel administrativo
+          </a>
+        </div>
+      </div>
+
+      <div class="profile-metrics">
+        <article class="profile-stat">
+          <i class="fas fa-ruler-vertical"></i>
+          <span>Altura</span>
+          <strong id="profile-height">--</strong>
+        </article>
+        <article class="profile-stat">
+          <i class="fas fa-weight-scale"></i>
+          <span>Peso</span>
+          <strong id="profile-weight">--</strong>
+        </article>
+        <article class="profile-stat">
+          <i class="fas fa-chart-line"></i>
+          <span>IMC</span>
+          <strong id="profile-imc">--</strong>
+        </article>
+      </div>
+
+      <article class="profile-routine">
+        <div class="profile-routine-header">
+          <div>
+            <p class="profile-label">Minha rotina</p>
+            <h2>Treinos da semana</h2>
+          </div>
+          <a href="Treino.html" class="profile-routine-link">Ver treinos</a>
+        </div>
+        <div id="profile-routine-list" class="profile-routine-list">
+          <p>Carregando rotina...</p>
+        </div>
+      </article>
+
+      <a href="Treino.html" class="profile-back"><i class="fas fa-arrow-left"></i> Voltar para treinos</a>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from './Scripts/supabase-auth.js';
+
+    const profileName = document.getElementById('profile-name');
+    const headerName = document.getElementById('header-user-name');
+    const profilePhoto = document.getElementById('profile-photo');
+    const profileHeight = document.getElementById('profile-height');
+    const profileWeight = document.getElementById('profile-weight');
+    const profileImc = document.getElementById('profile-imc');
+    const profilePlan = document.getElementById('profile-plan');
+    const adminDashboardLink = document.getElementById('admin-dashboard-link');
+    const routineList = document.getElementById('profile-routine-list');
+
+    function encontrarValor(dados, chaves) {
+      if (!dados) return null;
+      for (const chave of chaves) {
+        if (dados[chave] !== undefined && dados[chave] !== null && dados[chave] !== '') {
+          return dados[chave];
+        }
+      }
+      return null;
+    }
+
+    function calcularImc(alturaCm, pesoKg) {
+      const altura = Number(alturaCm) / 100;
+      const peso = Number(pesoKg);
+      if (!altura || !peso) return null;
+      return (peso / (altura * altura)).toFixed(1).replace('.', ',');
+    }
+
+    async function carregarPerfil() {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        profileName.textContent = 'Usuário';
+        headerName.textContent = 'usuário';
+        return;
+      }
+
+      let cliente = null;
+      const { data, error } = await supabase
+        .from('clientes')
+        .select('*')
+        .eq('auth_user_id', user.id)
+        .maybeSingle();
+
+      if (!error) cliente = data;
+      if (cliente?.role === 'adm') adminDashboardLink.hidden = false;
+
+      const nome = encontrarValor(cliente, ['nome', 'name']) || user.user_metadata?.nome || user.user_metadata?.name || user.email?.split('@')[0] || 'Usuário';
+      profileName.textContent = nome;
+      headerName.textContent = nome;
+
+      const foto = encontrarValor(cliente, ['foto_perfil', 'foto', 'avatar_url', 'photo_url']) || user.user_metadata?.avatar_url || user.user_metadata?.foto;
+      if (foto) profilePhoto.src = foto;
+
+      const alturaArmazenada = sessionStorage.getItem('fenixAltura');
+      const pesoArmazenado = sessionStorage.getItem('fenixPeso');
+      const altura = encontrarValor(cliente, ['altura', 'height', 'altura_cm']) || user.user_metadata?.altura || alturaArmazenada;
+      const peso = encontrarValor(cliente, ['peso', 'weight', 'peso_kg']) || user.user_metadata?.peso || pesoArmazenado;
+
+      if (altura) profileHeight.textContent = `${Number(altura).toLocaleString('pt-BR')} cm`;
+      if (peso) profileWeight.textContent = `${Number(peso).toLocaleString('pt-BR')} kg`;
+
+      const imc = calcularImc(altura, peso);
+      if (imc) profileImc.textContent = imc;
+
+      const planoSelecionado = sessionStorage.getItem('fenixPlanoSelecionado') || encontrarValor(cliente, ['plano', 'nivel']);
+      const plano = !planoSelecionado || planoSelecionado.toLowerCase() === 'bronze' ? 'Treino Básico' : planoSelecionado;
+      profilePlan.textContent = plano;
+
+      const rotina = [
+        ['Segunda-feira', 'Costas + Bíceps'],
+        ['Quarta-feira', 'Peito + Tríceps + Abdômen'],
+        ['Sexta-feira', 'Pernas + Glúteo + Abdômen']
+      ];
+
+      routineList.innerHTML = rotina.map(([dia, treino]) => `
+        <article class="profile-routine-card">
+          <span>${dia}</span>
+          <strong>${treino}</strong>
+        </article>
+      `).join('');
+    }
+
+    carregarPerfil();
+  </script>
+</body>
+</html>
